@@ -1,0 +1,246 @@
+package tui
+
+import (
+	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
+
+	"github.com/charmbracelet/bubbles/spinner"
+	"github.com/charmbracelet/bubbles/textinput"
+	"github.com/charmbracelet/lipgloss"
+)
+
+func spriteExists(name string) bool {
+	paths := []string{
+		filepath.Join("colorscripts", "small", "regular", name),
+		filepath.Join("colorscripts", "large", "regular", name),
+	}
+	for _, p := range paths {
+		if _, err := os.Stat(p); err == nil {
+			return true
+		}
+	}
+	return false
+}
+
+type Focus int
+
+const (
+	FocusSearch Focus = iota
+	FocusList
+	FocusMoves
+)
+
+type listItem struct {
+	ID   int
+	Name string
+}
+
+type pokemonListLoadedMsg struct {
+	pokemon []listItem
+	err     error
+}
+
+type speciesListLoadedMsg struct {
+	names map[string]bool
+	err   error
+}
+
+type pokemonDetailLoadedMsg struct {
+	id     int
+	detail *PokemonDetail
+	err    error
+}
+
+type spriteLoadedMsg struct {
+	content string
+	err     error
+}
+
+type PokemonDetail struct {
+	ID        int
+	Name      string
+	Height    float64
+	Weight    float64
+	Types     []string
+	Abilities []string
+	Stats     map[string]int
+	Moves     []MoveEntry
+}
+
+type MoveEntry struct {
+	Name  string
+	Level int
+}
+
+type Model struct {
+	width, height int
+	focus         Focus
+	ready         bool
+
+	searchInput textinput.Model
+	searchQuery string
+
+	allPokemon   []listItem
+	basePokemon  []listItem
+	filteredList []listItem
+	cursor       int
+	listOffset   int
+	loaded       bool
+	listErr      string
+
+	speciesSet   map[string]bool
+	pokemonCache map[int]PokemonDetail
+	currentID    int
+	detail       *PokemonDetail
+	loading      bool
+	detailErr    string
+	availableForms []listItem
+	formIndex      int
+
+	moveOffset int
+
+	showShiny bool
+	sprite    string
+	spriteErr string
+
+	sp spinner.Model
+}
+
+func New() Model {
+	ti := textinput.New()
+	ti.Placeholder = "Search Pok\u00e9mon..."
+	ti.CharLimit = 50
+	ti.Width = 30
+	ti.Prompt = "> "
+	ti.Focus()
+
+	s := spinner.New()
+	s.Spinner = spinner.Dot
+	s.Style = lipgloss.NewStyle().Foreground(lipgloss.Color("63"))
+
+	return Model{
+		searchInput:    ti,
+		sp:             s,
+		allPokemon:     []listItem{},
+		filteredList:   []listItem{},
+		speciesSet:     make(map[string]bool),
+		pokemonCache:   make(map[int]PokemonDetail),
+		focus:          FocusSearch,
+		showShiny:      false,
+		availableForms: []listItem{},
+	}
+}
+
+func fuzzyMatch(query, str string) bool {
+	query = strings.ToLower(query)
+	str = strings.ToLower(str)
+	if query == "" {
+		return true
+	}
+	qi := 0
+	for si := 0; si < len(str) && qi < len(query); si++ {
+		if query[qi] == str[si] {
+			qi++
+		}
+	}
+	return qi == len(query)
+}
+
+func formatName(s string) string {
+	if s == "" {
+		return ""
+	}
+	parts := strings.Split(s, "-")
+	for i, p := range parts {
+		if len(p) > 0 {
+			parts[i] = strings.ToUpper(p[:1]) + p[1:]
+		}
+	}
+	return strings.Join(parts, " ")
+}
+
+func loadSpriteFromDisk(name string, shiny bool) (string, error) {
+	variant := "regular"
+	if shiny {
+		variant = "shiny"
+	}
+	paths := []string{
+		filepath.Join("colorscripts", "small", variant, name),
+		filepath.Join("colorscripts", "large", variant, name),
+	}
+	for _, p := range paths {
+		data, err := os.ReadFile(p)
+		if err == nil {
+			content := string(data)
+			content = strings.TrimSuffix(content, "\n")
+			content = strings.TrimRight(content, " ")
+			return content, nil
+		}
+	}
+	return "", fmt.Errorf("sprite not found for %s", name)
+}
+
+func (m *Model) activeBorder() lipgloss.Style {
+	if m.focus == FocusSearch {
+		return borderFocused
+	}
+	return borderInactive
+}
+
+func (m *Model) listBorder() lipgloss.Style {
+	if m.focus == FocusList {
+		return borderFocused
+	}
+	return borderInactive
+}
+
+func (m *Model) movesBorder() lipgloss.Style {
+	if m.focus == FocusMoves {
+		return borderFocused
+	}
+	return borderInactive
+}
+
+func filterSpecies(all []listItem, species map[string]bool) []listItem {
+	var out []listItem
+	for _, p := range all {
+		if species[p.Name] && spriteExists(p.Name) {
+			out = append(out, p)
+		}
+	}
+	return out
+}
+
+func findRelatedForms(baseName string, all []listItem) []listItem {
+	var forms []listItem
+	seen := make(map[int]bool)
+	for _, p := range all {
+		if seen[p.ID] {
+			continue
+		}
+		if p.Name == baseName {
+			if spriteExists(p.Name) {
+				forms = append(forms, p)
+			}
+			seen[p.ID] = true
+		} else if strings.HasPrefix(p.Name, baseName+"-") {
+			if spriteExists(p.Name) {
+				forms = append(forms, p)
+			}
+			seen[p.ID] = true
+		}
+	}
+	return forms
+}
+
+func (m *Model) selectedPokemon() *listItem {
+	if len(m.filteredList) == 0 {
+		return nil
+	}
+	if m.cursor < 0 || m.cursor >= len(m.filteredList) {
+		return nil
+	}
+	return &m.filteredList[m.cursor]
+}
