@@ -205,27 +205,16 @@ func (m Model) renderCenterColumn() string {
 	detail := m.detail
 	var sections []string
 
-	nameLine := titleStyle.Render(formatName(detail.Name)) +
-		"  " + valueStyle.Render(fmt.Sprintf("#%03d", detail.ID))
-	sections = append(sections, nameLine)
-
-	if len(m.availableForms) > 1 {
-		formInfo := lipgloss.NewStyle().Foreground(gray).Italic(true).Render(
-			fmt.Sprintf("Form %d/%d  ([F] next)", m.formIndex+1, len(m.availableForms)),
-		)
-		sections = append(sections, formInfo)
-	}
-
-	sections = append(sections, "")
+	sections = append(sections, columnHeader.Render("Stats"))
 
 	statNames := []string{"hp", "attack", "defense", "special-attack", "special-defense", "speed"}
 	statLabels := []string{"HP", "Atk", "Def", "SpA", "SpD", "Spe"}
-	barMax := centerW - 24
-	if barMax < 8 {
-		barMax = 8
+	barMax := centerW - 20
+	if barMax < 12 {
+		barMax = 12
 	}
-	if barMax > 35 {
-		barMax = 35
+	if barMax > 60 {
+		barMax = 60
 	}
 
 	for i, key := range statNames {
@@ -238,18 +227,17 @@ func (m Model) renderCenterColumn() string {
 		empty := barMax - filled
 		bar := strings.Repeat("█", filled) + strings.Repeat("░", empty)
 		coloredBar := lipgloss.NewStyle().Foreground(color).Render(bar)
-		statLine := fmt.Sprintf("%-4s %s %3d", statLabels[i], coloredBar, val)
+		statLine := fmt.Sprintf(" %-4s %s %3d", statLabels[i], coloredBar, val)
 		sections = append(sections, statLine)
+		sections = append(sections, "")
 	}
-
-	sections = append(sections, "")
 
 	if len(detail.Moves) > 0 && colH > 19 {
 		movesLabel := columnHeader.Render("Moves")
 
-		movesH := colH - 13
-		if movesH > 18 {
-			movesH = 18
+		movesH := colH - 16
+		if movesH > 30 {
+			movesH = 30
 		}
 		if movesH < 3 {
 			movesH = 3
@@ -264,7 +252,11 @@ func (m Model) renderCenterColumn() string {
 		for i := m.moveOffset; i < end; i++ {
 			mv := detail.Moves[i]
 			moveStr := fmt.Sprintf("Lv%2d %s", mv.Level, formatName(mv.Name))
-			moveLines = append(moveLines, moveStr)
+			if i == m.moveCursor {
+				moveLines = append(moveLines, selectedItemStyle.Render("▸ "+moveStr))
+			} else {
+				moveLines = append(moveLines, "  "+moveStr)
+			}
 		}
 		movesContent := strings.Join(moveLines, "\n")
 		if len(detail.Moves) > maxMoves {
@@ -311,58 +303,24 @@ func (m Model) renderRightColumn() string {
 	frameW, _ := borderInactive.GetFrameSize()
 	innerW := rightW - frameW
 
-	infoH := 0
-	if hasDetail {
-		infoH = 1 + 1 + 1 + 1 + len(m.detail.Abilities) + 1
-	}
-
-	if hasDetail && infoH > colH-4 {
-		infoH = colH - 4
-		if infoH < 0 {
-			infoH = 0
-		}
-	}
-
-	var spriteSection string
-	if m.spriteErr != "" {
-		spriteSection = errorStyle.Render(m.spriteErr)
-	} else if m.sprite != "" {
-		innerH := colH - 2
-		maxSpriteLines := innerH - infoH - 2
-		if maxSpriteLines < 2 {
-			maxSpriteLines = 2
-		}
-
-		spriteLines := strings.Split(m.sprite, "\n")
-		var displayLines []string
-		for _, line := range spriteLines {
-			if len(displayLines) >= maxSpriteLines {
-				break
-			}
-			trimmed := strings.TrimRight(line, " \t\r")
-			if trimmed == "" && len(displayLines) == 0 {
-				continue
-			}
-			displayLines = append(displayLines, line)
-		}
-
-		remaining := len(spriteLines) - len(displayLines)
-		spriteSection = strings.Join(displayLines, "\n")
-		if remaining > 0 {
-			spriteSection += "\n" + lipgloss.NewStyle().Foreground(gray).Render(
-				fmt.Sprintf("(%d more lines)", remaining),
-			)
-		}
-	} else if hasDetail {
-		spriteSection = "Loading sprite..."
-	}
-
-	var infoSection string
+	var infoLines int
+	infoSection := ""
 	if hasDetail {
 		detail := m.detail
 		var parts []string
 
 		parts = append(parts, "")
+
+		nameLine := titleStyle.Render(formatName(detail.Name)) +
+			"  " + valueStyle.Render(fmt.Sprintf("#%03d", detail.ID))
+		parts = append(parts, nameLine)
+
+		if len(m.availableForms) > 1 {
+			formInfo := lipgloss.NewStyle().Foreground(gray).Italic(true).Render(
+				fmt.Sprintf("Form %d/%d  ([F] next)", m.formIndex+1, len(m.availableForms)),
+			)
+			parts = append(parts, formInfo)
+		}
 
 		var typeBadges []string
 		for _, t := range detail.Types {
@@ -400,7 +358,42 @@ func (m Model) renderRightColumn() string {
 		}
 		parts = append(parts, labelStyle.Render(fmt.Sprintf("Variant: %s (S)", variant)))
 
+		infoLines = len(parts)
 		infoSection = strings.Join(parts, "\n")
+	}
+
+	innerH := colH - 2
+	maxSpriteLines := innerH - infoLines - 1
+	if maxSpriteLines < 2 {
+		maxSpriteLines = 2
+	}
+
+	var spriteSection string
+	if m.spriteErr != "" {
+		spriteSection = errorStyle.Render(m.spriteErr)
+	} else if m.sprite != "" {
+		spriteLines := strings.Split(m.sprite, "\n")
+		var displayLines []string
+		for _, line := range spriteLines {
+			if len(displayLines) >= maxSpriteLines {
+				break
+			}
+			trimmed := strings.TrimRight(line, " \t\r")
+			if trimmed == "" && len(displayLines) == 0 {
+				continue
+			}
+			displayLines = append(displayLines, line)
+		}
+
+		remaining := len(spriteLines) - len(displayLines)
+		spriteSection = strings.Join(displayLines, "\n")
+		if remaining > 0 {
+			spriteSection += "\n" + lipgloss.NewStyle().Foreground(gray).Render(
+				fmt.Sprintf("(%d more lines)", remaining),
+			)
+		}
+	} else if hasDetail {
+		spriteSection = "Loading sprite..."
 	}
 
 	allContent := spriteSection + infoSection

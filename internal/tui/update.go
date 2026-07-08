@@ -95,6 +95,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.pokemonCache[msg.id] = *msg.detail
 			m.detailErr = ""
 			m.moveOffset = 0
+			m.moveCursor = 0
 			cmds = append(cmds, func() tea.Msg {
 				content, err := loadSpriteFromDisk(msg.detail.Name, m.showShiny)
 				return spriteLoadedMsg{content: content, err: err}
@@ -169,9 +170,12 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				if m.cursor < m.listOffset {
 					m.listOffset = m.cursor
 				}
-			} else if m.focus == FocusMoves {
-				if m.moveOffset > 0 {
-					m.moveOffset--
+			} else if m.focus == FocusMoves && m.detail != nil {
+				if m.moveCursor > 0 {
+					m.moveCursor--
+				}
+				if m.moveCursor < m.moveOffset {
+					m.moveOffset = m.moveCursor
 				}
 			}
 
@@ -187,9 +191,16 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				if m.cursor >= m.listOffset+listHeight {
 					m.listOffset = m.cursor - listHeight + 1
 				}
-			} else if m.focus == FocusMoves {
-				if m.detail != nil && m.moveOffset < len(m.detail.Moves)-1 {
-					m.moveOffset++
+			} else if m.focus == FocusMoves && m.detail != nil {
+				if m.moveCursor < len(m.detail.Moves)-1 {
+					m.moveCursor++
+				}
+				vis := m.colHeight() - 18
+				if vis < 2 {
+					vis = 2
+				}
+				if m.moveCursor >= m.moveOffset+vis {
+					m.moveOffset = m.moveCursor - vis + 1
 				}
 			}
 
@@ -201,9 +212,12 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				if m.cursor < m.listOffset {
 					m.listOffset = m.cursor
 				}
-			} else if m.focus == FocusMoves {
-				if m.moveOffset > 0 {
-					m.moveOffset--
+			} else if m.focus == FocusMoves && m.detail != nil {
+				if m.moveCursor > 0 {
+					m.moveCursor--
+				}
+				if m.moveCursor < m.moveOffset {
+					m.moveOffset = m.moveCursor
 				}
 			}
 
@@ -219,9 +233,16 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				if m.cursor >= m.listOffset+listHeight {
 					m.listOffset = m.cursor - listHeight + 1
 				}
-			} else if m.focus == FocusMoves {
-				if m.detail != nil && m.moveOffset < len(m.detail.Moves)-1 {
-					m.moveOffset++
+			} else if m.focus == FocusMoves && m.detail != nil {
+				if m.moveCursor < len(m.detail.Moves)-1 {
+					m.moveCursor++
+				}
+				vis := m.colHeight() - 18
+				if vis < 2 {
+					vis = 2
+				}
+				if m.moveCursor >= m.moveOffset+vis {
+					m.moveOffset = m.moveCursor - vis + 1
 				}
 			}
 
@@ -235,6 +256,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 					m.detailErr = ""
 					m.loading = false
 					m.moveOffset = 0
+					m.moveCursor = 0
 					m.sprite = ""
 					m.spriteErr = ""
 					cmds = append(cmds, func() tea.Msg {
@@ -263,6 +285,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 						m.detailErr = ""
 						m.loading = false
 						m.moveOffset = 0
+						m.moveCursor = 0
 						cmds = append(cmds, func() tea.Msg {
 							content, err := loadSpriteFromDisk(cached.Name, m.showShiny)
 							return spriteLoadedMsg{content: content, err: err}

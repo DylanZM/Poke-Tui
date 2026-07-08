@@ -96,6 +96,6 @@ func typeColor(t string) lipgloss.Color {
 
 func renderTypeBadge(t string) string {
 	c := typeColor(t)
-	s := typeBadge.Background(c)
+	s := typeBadge.Background(c).Foreground(lipgloss.Color("#FFFFFF"))
 	return s.Render(t)
 }

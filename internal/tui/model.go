@@ -105,6 +105,7 @@ type Model struct {
 	formIndex      int
 
 	moveOffset int
+	moveCursor int
 
 	showShiny bool
 	sprite    string
