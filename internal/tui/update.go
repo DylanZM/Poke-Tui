@@ -236,8 +236,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 						return spriteLoadedMsg{content: content, err: err}
 					})
 				} else {
-					m.loading = true
-					m.detail = nil
 					m.sprite = ""
 					m.spriteErr = ""
 					m.detailErr = ""
@@ -255,15 +253,12 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 						m.detail = &cached
 						m.currentID = sel.ID
 						m.detailErr = ""
-						m.loading = false
 						m.moveOffset = 0
 						cmds = append(cmds, func() tea.Msg {
 							content, err := loadSpriteFromDisk(cached.Name, m.showShiny)
 							return spriteLoadedMsg{content: content, err: err}
 						})
 					} else {
-						m.loading = true
-						m.detail = nil
 						m.sprite = ""
 						m.spriteErr = ""
 						m.detailErr = ""
