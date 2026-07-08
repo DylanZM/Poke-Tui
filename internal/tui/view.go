@@ -44,31 +44,36 @@ func (m Model) View() string {
 		right,
 	)
 
-	footer := m.renderFooter()
+	leftW, centerW, rightW := m.colWidths()
+	contentW := leftW + 2 + centerW + 2 + rightW
+	footer := m.renderFooter(contentW)
 	return lipgloss.JoinVertical(lipgloss.Left, mainContent, footer)
 }
 
 func (m Model) colWidths() (left, center, right int) {
 	frameW, _ := borderInactive.GetFrameSize()
+	hasSprite := m.sprite != ""
 	available := m.width - 4 - 3*frameW
-	if available < 86 {
-		available = 86
+
+	rightPct := 34
+	if hasSprite {
+		rightPct = 40
 	}
 
-	right = available * 34 / 100
-	if right < 32 {
-		right = 32
-	}
+	right = available * rightPct / 100
 	if right > available/2 {
 		right = available / 2
 	}
+	if right < 32 {
+		right = 32
+	}
 
 	left = available * 22 / 100
-	if left < 26 {
-		left = 26
-	}
 	if left > 35 {
 		left = 35
+	}
+	if left < 26 {
+		left = 26
 	}
 
 	center = available - left - right
@@ -393,8 +398,8 @@ func (m Model) renderRightColumn() string {
 	)
 }
 
-func (m Model) renderFooter() string {
-	footerW := m.width
+func (m Model) renderFooter(contentW int) string {
+	footerW := contentW
 
 	var hints []string
 	switch m.focus {

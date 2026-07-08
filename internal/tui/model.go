@@ -148,6 +148,17 @@ func fuzzyMatch(query, str string) bool {
 	return qi == len(query)
 }
 
+func matchListItem(query string, item listItem) bool {
+	if fuzzyMatch(query, item.Name) {
+		return true
+	}
+	if query == "" {
+		return false
+	}
+	idStr := fmt.Sprintf("%d", item.ID)
+	return strings.Contains(strings.ToLower(idStr), strings.ToLower(query))
+}
+
 func formatName(s string) string {
 	if s == "" {
 		return ""

@@ -37,7 +37,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				m.basePokemon = filterSpecies(m.allPokemon, m.speciesSet)
 				m.filteredList = nil
 				for _, p := range m.basePokemon {
-					if fuzzyMatch(m.searchQuery, p.Name) {
+					if matchListItem(m.searchQuery, p) {
 						m.filteredList = append(m.filteredList, p)
 					}
 				}
@@ -64,7 +64,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 			m.filteredList = nil
 			for _, p := range m.basePokemon {
-				if fuzzyMatch(m.searchQuery, p.Name) {
+				if matchListItem(m.searchQuery, p) {
 					m.filteredList = append(m.filteredList, p)
 				}
 			}
@@ -274,7 +274,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				m.searchQuery = newQuery
 				m.filteredList = nil
 				for _, p := range m.basePokemon {
-					if fuzzyMatch(m.searchQuery, p.Name) {
+					if matchListItem(m.searchQuery, p) {
 						m.filteredList = append(m.filteredList, p)
 					}
 				}
