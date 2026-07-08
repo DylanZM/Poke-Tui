@@ -318,9 +318,20 @@ func (m Model) renderRightColumn() string {
 			maxLines = 4
 		}
 
+		remaining := len(spriteLines)
+
+		contentLines := maxLines
+		if remaining > maxLines {
+			// reserve 1 line for the hint
+			contentLines = maxLines - 1
+		}
+		if contentLines < 1 {
+			contentLines = 1
+		}
+
 		var displayLines []string
 		for _, line := range spriteLines {
-			if len(displayLines) >= maxLines {
+			if len(displayLines) >= contentLines {
 				break
 			}
 			trimmed := strings.TrimRight(line, " \t\r")
@@ -330,21 +341,21 @@ func (m Model) renderRightColumn() string {
 			displayLines = append(displayLines, line)
 		}
 
-		remaining := len(spriteLines) - len(displayLines)
-		spriteContent := strings.Join(displayLines, "\n")
+		remaining = len(spriteLines) - len(displayLines)
+		if remaining > 0 {
+			displayLines = append(displayLines,
+				lipgloss.NewStyle().Foreground(gray).Render(
+					fmt.Sprintf("(%d more lines)", remaining),
+				),
+			)
+		}
 
+		spriteContent := strings.Join(displayLines, "\n")
 		content = borderInactive.
 			Width(rightW).
 			Height(boxH).
 			Align(lipgloss.Center, lipgloss.Top).
 			Render(spriteContent)
-
-		if remaining > 0 {
-			moreHint := lipgloss.NewStyle().Foreground(gray).Render(
-				fmt.Sprintf("(%d more lines)", remaining),
-			)
-			content = lipgloss.JoinVertical(lipgloss.Left, content, moreHint)
-		}
 	} else if hasDetail {
 		content = borderInactive.
 			Width(rightW).
