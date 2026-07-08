@@ -43,8 +43,9 @@
 
 - [Go](https://go.dev/dl/) 1.25+
 
-### Quick Start (local)
+### Linux / macOS
 
+**Quick start (local):**
 ```bash
 git clone https://github.com/DylanZM/Poke-Tui.git
 cd Poke-Tui
@@ -52,8 +53,7 @@ go build -o poketui .
 ./poketui
 ```
 
-### Install globally (use from anywhere)
-
+**Install globally (use from anywhere):**
 ```bash
 git clone https://github.com/DylanZM/Poke-Tui.git
 cd Poke-Tui
@@ -62,13 +62,38 @@ poketui
 ```
 
 Or directly without cloning:
-
 ```bash
 go install github.com/DylanZM/Poke-Tui@latest
 poketui
 ```
 
-> Make sure `$GOPATH/bin` is in your `PATH` to use `poketui` globally.
+> Make sure `~/go/bin` is in your `PATH` to use `poketui` globally.
+
+### Windows
+
+**Quick start (local):**
+```powershell
+git clone https://github.com/DylanZM/Poke-Tui.git
+cd Poke-Tui
+go build -o poketui.exe .
+.\poketui.exe
+```
+
+**Install globally (use from anywhere):**
+```powershell
+git clone https://github.com/DylanZM/Poke-Tui.git
+cd Poke-Tui
+go install
+poketui.exe
+```
+
+Or directly without cloning:
+```powershell
+go install github.com/DylanZM/Poke-Tui@latest
+poketui.exe
+```
+
+> Make sure `%USERPROFILE%\go\bin` is in your `PATH` to use `poketui` globally. You can run it as `poketui` or `poketui.exe`.
 
 ## Usage
 
