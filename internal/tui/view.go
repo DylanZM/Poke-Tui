@@ -134,7 +134,11 @@ func (m Model) renderLeftColumn() string {
 
 	var bodyContent string
 	if !m.loaded {
-		bodyContent = "  Loading Pok\u00e9mon list..."
+		bodyContent = lipgloss.JoinHorizontal(
+			lipgloss.Center,
+			m.sp.View(),
+			" Loading Pok\u00e9mon list...",
+		)
 	} else if m.listErr != "" {
 		bodyContent = errorStyle.Render("Error: " + m.listErr)
 	} else if len(m.filteredList) == 0 {

@@ -64,6 +64,8 @@ type AbilityInfo struct {
 	Description string
 }
 
+
+
 type PokemonDetail struct {
 	ID        int
 	Name      string
