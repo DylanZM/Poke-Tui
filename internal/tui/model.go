@@ -58,6 +58,12 @@ type spriteLoadedMsg struct {
 	err     error
 }
 
+type abilityDetailLoadedMsg struct {
+	name        string
+	description string
+	err         error
+}
+
 type PokemonDetail struct {
 	ID        int
 	Name      string
@@ -105,6 +111,8 @@ type Model struct {
 	sprite    string
 	spriteErr string
 
+	abilityCache map[string]string
+
 	sp spinner.Model
 }
 
@@ -127,6 +135,7 @@ func New() Model {
 		filteredList:   []listItem{},
 		speciesSet:     make(map[string]bool),
 		pokemonCache:   make(map[int]PokemonDetail),
+		abilityCache:   make(map[string]string),
 		focus:          FocusSearch,
 		showShiny:      false,
 		availableForms: []listItem{},

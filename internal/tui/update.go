@@ -85,10 +85,20 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.pokemonCache[msg.id] = *msg.detail
 			m.detailErr = ""
 			m.moveOffset = 0
+			for _, name := range msg.detail.Abilities {
+				if _, ok := m.abilityCache[name]; !ok {
+					cmds = append(cmds, fetchAbilityDetail(name))
+				}
+			}
 			cmds = append(cmds, func() tea.Msg {
 				content, err := loadSpriteFromDisk(msg.detail.Name, m.showShiny)
 				return spriteLoadedMsg{content: content, err: err}
 			})
+		}
+
+	case abilityDetailLoadedMsg:
+		if msg.err == nil {
+			m.abilityCache[msg.name] = msg.description
 		}
 
 	case spriteLoadedMsg:

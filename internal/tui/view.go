@@ -196,12 +196,24 @@ func (m Model) renderCenterColumn() string {
 		"  " + labelStyle.Render("Weight:") + " " + valueStyle.Render(fmt.Sprintf("%.1f kg", detail.Weight))
 	sections = append(sections, infoLine)
 
-	var abilityNames []string
-	for _, a := range detail.Abilities {
-		abilityNames = append(abilityNames, formatName(a))
+	abilDescW := centerW - 8
+	if abilDescW < 20 {
+		abilDescW = 20
 	}
-	abilLine := labelStyle.Render("Abilities:") + " " + valueStyle.Render(strings.Join(abilityNames, ", "))
-	sections = append(sections, abilLine)
+	var abilityLines []string
+	for _, a := range detail.Abilities {
+		abilName := formatName(a)
+		if desc, ok := m.abilityCache[a]; ok && desc != "" {
+			wrapped := wordWrap(desc, abilDescW)
+			abilityLines = append(abilityLines, "  "+abilName)
+			for _, line := range strings.Split(wrapped, "\n") {
+				abilityLines = append(abilityLines, "    "+line)
+			}
+		} else {
+			abilityLines = append(abilityLines, "  "+abilName)
+		}
+	}
+	sections = append(sections, labelStyle.Render("Abilities:"), strings.Join(abilityLines, "\n"))
 
 	sections = append(sections, "")
 
@@ -385,4 +397,26 @@ func (m Model) renderFooter() string {
 		Width(footerW).
 		Foreground(gray).
 		Render(footerText)
+}
+
+func wordWrap(s string, width int) string {
+	if width <= 0 {
+		return s
+	}
+	words := strings.Fields(s)
+	if len(words) == 0 {
+		return ""
+	}
+	var lines []string
+	current := words[0]
+	for _, w := range words[1:] {
+		if len(current)+1+len(w) <= width {
+			current += " " + w
+		} else {
+			lines = append(lines, current)
+			current = w
+		}
+	}
+	lines = append(lines, current)
+	return strings.Join(lines, "\n")
 }

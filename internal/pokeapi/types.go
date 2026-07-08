@@ -65,3 +65,18 @@ type MoveInfo struct {
 type VersionGroupDetail struct {
 	LevelLearnedAt int `json:"level_learned_at"`
 }
+
+type AbilityDetail struct {
+	EffectEntries []EffectEntry `json:"effect_entries"`
+}
+
+type EffectEntry struct {
+	Effect      string       `json:"effect"`
+	ShortEffect string       `json:"short_effect"`
+	Language    LanguageInfo `json:"language"`
+}
+
+type LanguageInfo struct {
+	Name string `json:"name"`
+	URL  string `json:"url"`
+}

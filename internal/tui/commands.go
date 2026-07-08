@@ -56,6 +56,16 @@ func fetchPokemonDetail(id int) tea.Cmd {
 	}
 }
 
+func fetchAbilityDetail(name string) tea.Cmd {
+	return func() tea.Msg {
+		desc, err := pokeapi.FetchAbilityDetail(name)
+		if err != nil {
+			return abilityDetailLoadedMsg{name: name, err: err}
+		}
+		return abilityDetailLoadedMsg{name: name, description: desc}
+	}
+}
+
 func convertDetail(d *pokeapi.PokemonDetail) *PokemonDetail {
 	types := make([]string, len(d.Types))
 	for i, t := range d.Types {
