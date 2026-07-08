@@ -316,7 +316,7 @@ func (m Model) renderRightColumn() string {
 		parts = append(parts, nameLine)
 
 		if len(m.availableForms) > 1 {
-			formInfo := lipgloss.NewStyle().Foreground(gray).Italic(true).Render(
+			formInfo := lipgloss.NewStyle().Foreground(yellow).Bold(true).Render(
 				fmt.Sprintf("Form %d/%d  ([F] next)", m.formIndex+1, len(m.availableForms)),
 			)
 			parts = append(parts, formInfo)
