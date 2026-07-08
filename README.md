@@ -1,10 +1,11 @@
-<p align="center">
+<h1 align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="icons/pokedex.png">
-    <img alt="Poke-Tui" src="icons/pokedex.png" width="150">
+    <img alt="Poke-Tui" src="icons/pokedex.png" width="96">
   </picture>
-</p>
-<h1 align="center">Poke-Tui</h1>
+  <br>
+  Poke-Tui
+</h1>
 
 <p align="center">
   A Pokédex built in the terminal — powered by <a href="https://go.dev/ ">Go</a> and the <a href="https://pokeapi.co/">PokéAPI</a>.
