@@ -63,25 +63,3 @@ func FetchPokemonDetail(id int) (*PokemonDetail, error) {
 	}
 	return &detail, nil
 }
-
-func FetchAbilityDetail(name string) (string, error) {
-	url := fmt.Sprintf("%s/ability/%s", baseURL, name)
-	resp, err := httpClient.Get(url)
-	if err != nil {
-		return "", fmt.Errorf("fetch ability %s: %w", name, err)
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusOK {
-		return "", fmt.Errorf("fetch ability %s: status %d", name, resp.StatusCode)
-	}
-	var detail AbilityDetail
-	if err := json.NewDecoder(resp.Body).Decode(&detail); err != nil {
-		return "", fmt.Errorf("decode ability %s: %w", name, err)
-	}
-	for _, e := range detail.EffectEntries {
-		if e.Language.Name == "en" {
-			return e.ShortEffect, nil
-		}
-	}
-	return "", nil
-}

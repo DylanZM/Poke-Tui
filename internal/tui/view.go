@@ -36,8 +36,7 @@ func (m Model) View() string {
 	)
 
 	footer := m.renderFooter()
-	view := lipgloss.JoinVertical(lipgloss.Left, mainContent, "\n", footer)
-	return lipgloss.NewStyle().PaddingTop(2).Render(view)
+	return lipgloss.JoinVertical(lipgloss.Left, "\n", mainContent, "\n", footer)
 }
 
 func (m Model) colWidths() (left, center, right int) {
@@ -70,7 +69,7 @@ func (m Model) colWidths() (left, center, right int) {
 }
 
 func (m Model) colHeight() int {
-	h := m.height - 5
+	h := m.height - 3
 	if h < 10 {
 		h = 10
 	}
@@ -196,24 +195,12 @@ func (m Model) renderCenterColumn() string {
 		"  " + labelStyle.Render("Weight:") + " " + valueStyle.Render(fmt.Sprintf("%.1f kg", detail.Weight))
 	sections = append(sections, infoLine)
 
-	abilDescW := centerW - 8
-	if abilDescW < 20 {
-		abilDescW = 20
-	}
-	var abilityLines []string
+	var abilityNames []string
 	for _, a := range detail.Abilities {
-		abilName := formatName(a)
-		if desc, ok := m.abilityCache[a]; ok && desc != "" {
-			wrapped := wordWrap(desc, abilDescW)
-			abilityLines = append(abilityLines, "  "+abilName)
-			for _, line := range strings.Split(wrapped, "\n") {
-				abilityLines = append(abilityLines, "    "+line)
-			}
-		} else {
-			abilityLines = append(abilityLines, "  "+abilName)
-		}
+		abilityNames = append(abilityNames, formatName(a))
 	}
-	sections = append(sections, labelStyle.Render("Abilities:"), strings.Join(abilityLines, "\n"))
+	abilLine := labelStyle.Render("Abilities:") + " " + valueStyle.Render(strings.Join(abilityNames, ", "))
+	sections = append(sections, abilLine)
 
 	sections = append(sections, "")
 
@@ -318,20 +305,9 @@ func (m Model) renderRightColumn() string {
 			maxLines = 4
 		}
 
-		remaining := len(spriteLines)
-
-		contentLines := maxLines
-		if remaining > maxLines {
-			// reserve 1 line for the hint
-			contentLines = maxLines - 1
-		}
-		if contentLines < 1 {
-			contentLines = 1
-		}
-
 		var displayLines []string
 		for _, line := range spriteLines {
-			if len(displayLines) >= contentLines {
+			if len(displayLines) >= maxLines {
 				break
 			}
 			trimmed := strings.TrimRight(line, " \t\r")
@@ -341,21 +317,21 @@ func (m Model) renderRightColumn() string {
 			displayLines = append(displayLines, line)
 		}
 
-		remaining = len(spriteLines) - len(displayLines)
-		if remaining > 0 {
-			displayLines = append(displayLines,
-				lipgloss.NewStyle().Foreground(gray).Render(
-					fmt.Sprintf("(%d more lines)", remaining),
-				),
-			)
-		}
-
+		remaining := len(spriteLines) - len(displayLines)
 		spriteContent := strings.Join(displayLines, "\n")
+
 		content = borderInactive.
 			Width(rightW).
 			Height(boxH).
 			Align(lipgloss.Center, lipgloss.Top).
 			Render(spriteContent)
+
+		if remaining > 0 {
+			moreHint := lipgloss.NewStyle().Foreground(gray).Render(
+				fmt.Sprintf("(%d more lines)", remaining),
+			)
+			content = lipgloss.JoinVertical(lipgloss.Left, content, moreHint)
+		}
 	} else if hasDetail {
 		content = borderInactive.
 			Width(rightW).
@@ -408,26 +384,4 @@ func (m Model) renderFooter() string {
 		Width(footerW).
 		Foreground(gray).
 		Render(footerText)
-}
-
-func wordWrap(s string, width int) string {
-	if width <= 0 {
-		return s
-	}
-	words := strings.Fields(s)
-	if len(words) == 0 {
-		return ""
-	}
-	var lines []string
-	current := words[0]
-	for _, w := range words[1:] {
-		if len(current)+1+len(w) <= width {
-			current += " " + w
-		} else {
-			lines = append(lines, current)
-			current = w
-		}
-	}
-	lines = append(lines, current)
-	return strings.Join(lines, "\n")
 }
