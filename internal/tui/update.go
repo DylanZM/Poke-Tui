@@ -111,8 +111,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case "ctrl+c", "q":
 			return m, tea.Quit
 
-		case "S":
-			if m.detail != nil {
+		case "S", "s":
+			if m.focus != FocusSearch && m.detail != nil {
 				m.showShiny = !m.showShiny
 				cmds = append(cmds, func() tea.Msg {
 					content, err := loadSpriteFromDisk(m.detail.Name, m.showShiny)
@@ -209,8 +209,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				}
 			}
 
-		case "F":
-			if m.detail != nil && len(m.availableForms) > 1 {
+		case "F", "f":
+			if m.focus != FocusSearch && m.detail != nil && len(m.availableForms) > 1 {
 				m.formIndex = (m.formIndex + 1) % len(m.availableForms)
 				nextForm := m.availableForms[m.formIndex]
 				if cached, ok := m.pokemonCache[nextForm.ID]; ok {

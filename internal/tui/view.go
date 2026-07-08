@@ -36,7 +36,8 @@ func (m Model) View() string {
 	)
 
 	footer := m.renderFooter()
-	return lipgloss.JoinVertical(lipgloss.Left, "\n", mainContent, "\n", footer)
+	view := lipgloss.JoinVertical(lipgloss.Left, mainContent, "\n", footer)
+	return lipgloss.NewStyle().PaddingTop(2).Render(view)
 }
 
 func (m Model) colWidths() (left, center, right int) {
@@ -69,7 +70,7 @@ func (m Model) colWidths() (left, center, right int) {
 }
 
 func (m Model) colHeight() int {
-	h := m.height - 4
+	h := m.height - 5
 	if h < 10 {
 		h = 10
 	}
