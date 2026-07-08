@@ -43,7 +43,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if msg.err == nil {
 			m.speciesSet = msg.names
 			if m.loaded {
-				m.basePokemon = filterSpecies(m.allPokemon, m.speciesSet)
+				m.basePokemon = filterSpecies(m.allPokemon, m.speciesSet, m.dataDir)
 				m.filteredList = nil
 				for _, p := range m.basePokemon {
 					if matchListItem(m.searchQuery, p) {
@@ -67,7 +67,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.allPokemon = msg.pokemon
 			m.loaded = true
 			if len(m.speciesSet) > 0 {
-				m.basePokemon = filterSpecies(msg.pokemon, m.speciesSet)
+				m.basePokemon = filterSpecies(msg.pokemon, m.speciesSet, m.dataDir)
 			} else {
 				m.basePokemon = msg.pokemon
 			}
@@ -99,7 +99,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.abilityOffset = 0
 			m.abilityCursor = 0
 			cmds = append(cmds, func() tea.Msg {
-				content, err := loadSpriteFromDisk(msg.detail.Name, m.showShiny)
+				content, err := loadSpriteFromDisk(msg.detail.Name, m.showShiny, m.dataDir)
 				return spriteLoadedMsg{content: content, err: err}
 			})
 		}
@@ -134,12 +134,12 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			if m.focus != FocusSearch && m.detail != nil {
 				m.showShiny = !m.showShiny
 				cmds = append(cmds, func() tea.Msg {
-					content, err := loadSpriteFromDisk(m.detail.Name, m.showShiny)
-					return spriteLoadedMsg{content: content, err: err}
-				})
-			}
+				content, err := loadSpriteFromDisk(m.detail.Name, m.showShiny, m.dataDir)
+				return spriteLoadedMsg{content: content, err: err}
+			})
+		}
 
-		case "tab", "shift+tab":
+	case "tab", "shift+tab":
 			if k == "tab" {
 				switch m.focus {
 				case FocusSearch:
@@ -296,7 +296,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 					m.sprite = ""
 					m.spriteErr = ""
 					cmds = append(cmds, func() tea.Msg {
-						content, err := loadSpriteFromDisk(nextForm.Name, m.showShiny)
+						content, err := loadSpriteFromDisk(nextForm.Name, m.showShiny, m.dataDir)
 						return spriteLoadedMsg{content: content, err: err}
 					})
 				} else {
@@ -313,7 +313,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			if m.focus == FocusList || m.focus == FocusSearch {
 				sel := m.selectedPokemon()
 				if sel != nil {
-					m.availableForms = findRelatedForms(sel.Name, m.allPokemon)
+					m.availableForms = findRelatedForms(sel.Name, m.allPokemon, m.dataDir)
 					m.formIndex = 0
 					if cached, ok := m.pokemonCache[sel.ID]; ok {
 						m.detail = &cached
@@ -325,7 +325,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 						m.abilityOffset = 0
 						m.abilityCursor = 0
 						cmds = append(cmds, func() tea.Msg {
-							content, err := loadSpriteFromDisk(cached.Name, m.showShiny)
+							content, err := loadSpriteFromDisk(cached.Name, m.showShiny, m.dataDir)
 							return spriteLoadedMsg{content: content, err: err}
 						})
 					} else {

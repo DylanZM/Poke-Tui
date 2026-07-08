@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  A Pokédex built in the terminal — powered by <a href="https://github.com/charmbracelet/bubbletea">Bubble Tea</a> and the <a href="https://pokeapi.co/">PokéAPI</a>.
+  A Pokédex built in the terminal — powered by <a href="https://go.dev/ ">GO</a> and the <a href="https://pokeapi.co/">PokéAPI</a>.
 </p>
 
 <p align="center">
@@ -43,7 +43,7 @@
 
 - [Go](https://go.dev/dl/) 1.25+
 
-### From source
+### Quick Start
 
 ```bash
 git clone https://github.com/DylanZM/Poke-Tui.git
@@ -52,15 +52,15 @@ go build -o poke-tui .
 ./poke-tui
 ```
 
-### With Go install
+Or install directly with Go:
 
 ```bash
 go install github.com/DylanZM/Poke-Tui@latest
 ```
 
-## Usage
+> **Note:** If you use `go install`, make sure `$GOPATH/bin` is in your `PATH`. The binary will be available as `poke-tui`.
 
-Run the binary:
+## Usage
 
 ```bash
 ./poke-tui

@@ -11,10 +11,10 @@ import (
 	"github.com/charmbracelet/lipgloss"
 )
 
-func spriteExists(name string) bool {
+func spriteExistsOnDisk(name string, dataDir string) bool {
 	paths := []string{
-		filepath.Join("colorscripts", "small", "regular", name),
-		filepath.Join("colorscripts", "large", "regular", name),
+		filepath.Join(dataDir, "colorscripts", "small", "regular", name),
+		filepath.Join(dataDir, "colorscripts", "large", "regular", name),
 	}
 	for _, p := range paths {
 		if _, err := os.Stat(p); err == nil {
@@ -86,6 +86,7 @@ type Model struct {
 	width, height int
 	focus         Focus
 	ready         bool
+	dataDir       string
 
 	searchInput textinput.Model
 	searchQuery string
@@ -132,6 +133,11 @@ func New() Model {
 	s.Spinner = spinner.Dot
 	s.Style = lipgloss.NewStyle().Foreground(lipgloss.Color("63"))
 
+	dataDir := os.Getenv("POKETUI_DATA")
+	if dataDir == "" {
+		dataDir = "."
+	}
+
 	return Model{
 		searchInput:    ti,
 		sp:             s,
@@ -142,6 +148,7 @@ func New() Model {
 		focus:          FocusSearch,
 		showShiny:      false,
 		availableForms: []listItem{},
+		dataDir:        dataDir,
 	}
 }
 
@@ -184,14 +191,14 @@ func formatName(s string) string {
 	return strings.Join(parts, " ")
 }
 
-func loadSpriteFromDisk(name string, shiny bool) (string, error) {
+func loadSpriteFromDisk(name string, shiny bool, dataDir string) (string, error) {
 	variant := "regular"
 	if shiny {
 		variant = "shiny"
 	}
 	paths := []string{
-		filepath.Join("colorscripts", "small", variant, name),
-		filepath.Join("colorscripts", "large", variant, name),
+		filepath.Join(dataDir, "colorscripts", "small", variant, name),
+		filepath.Join(dataDir, "colorscripts", "large", variant, name),
 	}
 	for _, p := range paths {
 		data, err := os.ReadFile(p)
@@ -233,17 +240,17 @@ func (m *Model) abilityBorder() lipgloss.Style {
 	return borderInactive
 }
 
-func filterSpecies(all []listItem, species map[string]bool) []listItem {
+func filterSpecies(all []listItem, species map[string]bool, dataDir string) []listItem {
 	var out []listItem
 	for _, p := range all {
-		if species[p.Name] && spriteExists(p.Name) {
+		if species[p.Name] && spriteExistsOnDisk(p.Name, dataDir) {
 			out = append(out, p)
 		}
 	}
 	return out
 }
 
-func findRelatedForms(baseName string, all []listItem) []listItem {
+func findRelatedForms(baseName string, all []listItem, dataDir string) []listItem {
 	var forms []listItem
 	seen := make(map[int]bool)
 	for _, p := range all {
@@ -251,12 +258,12 @@ func findRelatedForms(baseName string, all []listItem) []listItem {
 			continue
 		}
 		if p.Name == baseName {
-			if spriteExists(p.Name) {
+			if spriteExistsOnDisk(p.Name, dataDir) {
 				forms = append(forms, p)
 			}
 			seen[p.ID] = true
 		} else if strings.HasPrefix(p.Name, baseName+"-") {
-			if spriteExists(p.Name) {
+			if spriteExistsOnDisk(p.Name, dataDir) {
 				forms = append(forms, p)
 			}
 			seen[p.ID] = true
