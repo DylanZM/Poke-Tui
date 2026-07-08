@@ -47,7 +47,12 @@ func (m Model) View() string {
 	leftW, centerW, rightW := m.colWidths()
 	contentW := leftW + 2 + centerW + 2 + rightW
 	footer := m.renderFooter(contentW)
-	return lipgloss.JoinVertical(lipgloss.Left, mainContent, footer)
+	out := lipgloss.JoinVertical(lipgloss.Left, mainContent, footer)
+	lines := strings.Split(out, "\n")
+	if len(lines) > m.height {
+		out = strings.Join(lines[:m.height], "\n")
+	}
+	return out
 }
 
 func (m Model) colWidths() (left, center, right int) {
@@ -111,7 +116,16 @@ func (m Model) renderLeftColumn() string {
 	}
 	listStyle = listStyle.Width(leftW).Height(listH)
 
-	searchLine := labelStyle.Render("Search: ") + m.searchInput.View()
+	searchPrefix := labelStyle.Render("Search: ")
+	searchInput := m.searchInput
+	frameW, _ := listStyle.GetFrameSize()
+	innerW := leftW - frameW
+	searchInputW := innerW - lipgloss.Width("Search: ") - 1
+	if searchInputW < 6 {
+		searchInputW = 6
+	}
+	searchInput.Width = searchInputW
+	searchLine := searchPrefix + searchInput.View()
 	searchBlockH := lipgloss.Height(searchLine) + 1
 	maxItems := listH - 2 - searchBlockH
 	if maxItems < 1 {
