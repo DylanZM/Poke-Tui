@@ -43,27 +43,37 @@
 
 - [Go](https://go.dev/dl/) 1.25+
 
-### Quick Start
+### Quick Start (local)
 
 ```bash
 git clone https://github.com/DylanZM/Poke-Tui.git
 cd Poke-Tui
-go build -o poke-tui .
-./poke-tui
+go build -o poketui .
+./poketui
 ```
 
-Or install directly with Go:
+### Install globally (use from anywhere)
+
+```bash
+git clone https://github.com/DylanZM/Poke-Tui.git
+cd Poke-Tui
+go install
+poketui
+```
+
+Or directly without cloning:
 
 ```bash
 go install github.com/DylanZM/Poke-Tui@latest
+poketui
 ```
 
-> **Note:** If you use `go install`, make sure `$GOPATH/bin` is in your `PATH`. The binary will be available as `poke-tui`.
+> Make sure `$GOPATH/bin` is in your `PATH` to use `poketui` globally.
 
 ## Usage
 
 ```bash
-./poke-tui
+./poketui
 ```
 
 The TUI has three columns:
