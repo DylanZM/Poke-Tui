@@ -13,12 +13,21 @@ func (m Model) View() string {
 		return "\n  Loading..."
 	}
 
-	if m.width < 90 {
+	frameW, _ := borderInactive.GetFrameSize()
+	minWidth := 3*frameW + 4 + 26 + 28 + 32
+	if m.width < minWidth {
 		return lipgloss.NewStyle().
 			Width(m.width).
 			Height(m.height).
 			Align(lipgloss.Center, lipgloss.Center).
-			Render("Terminal too narrow\nResize to at least 90 columns")
+			Render(fmt.Sprintf("Terminal too narrow\nResize to at least %d columns", minWidth))
+	}
+	if m.height < 18 {
+		return lipgloss.NewStyle().
+			Width(m.width).
+			Height(m.height).
+			Align(lipgloss.Center, lipgloss.Center).
+			Render("Terminal too short\nResize to at least 18 rows")
 	}
 
 	left := m.renderLeftColumn()
@@ -36,19 +45,25 @@ func (m Model) View() string {
 	)
 
 	footer := m.renderFooter()
-	return lipgloss.JoinVertical(lipgloss.Left, "\n", mainContent, "\n", footer)
+	return lipgloss.JoinVertical(lipgloss.Left, mainContent, footer)
 }
 
 func (m Model) colWidths() (left, center, right int) {
-	right = m.width * 34 / 100
+	frameW, _ := borderInactive.GetFrameSize()
+	available := m.width - 4 - 3*frameW
+	if available < 86 {
+		available = 86
+	}
+
+	right = available * 34 / 100
 	if right < 32 {
 		right = 32
 	}
-	if right > m.width/2 {
-		right = m.width / 2
+	if right > available/2 {
+		right = available / 2
 	}
 
-	left = m.width * 22 / 100
+	left = available * 22 / 100
 	if left < 26 {
 		left = 26
 	}
@@ -56,13 +71,13 @@ func (m Model) colWidths() (left, center, right int) {
 		left = 35
 	}
 
-	center = m.width - left - right - 4
+	center = available - left - right
 	if center < 28 {
 		center = 28
-		left = m.width - center - right - 4
+		left = available - center - right
 		if left < 26 {
 			left = 26
-			right = m.width - left - center - 4
+			right = available - left - center
 		}
 	}
 	return
@@ -86,7 +101,7 @@ func (m Model) renderLeftColumn() string {
 	}
 	searchView := searchStyle.Width(leftW).Render(m.searchInput.View())
 
-	listH := colH - lipgloss.Height(searchView) - 2
+	listH := colH - lipgloss.Height(searchView) - 1
 	if listH < 4 {
 		listH = 4
 	}
@@ -230,21 +245,18 @@ func (m Model) renderCenterColumn() string {
 
 	sections = append(sections, "")
 
-	if len(detail.Moves) > 0 {
+	if len(detail.Moves) > 0 && colH > 19 {
 		movesLabel := columnHeader.Render("Moves")
 
-		movesH := colH - 15
-		if movesH < 4 {
-			movesH = 4
-		}
+		movesH := colH - 18
 		if movesH > 18 {
 			movesH = 18
 		}
+		if movesH < 3 {
+			movesH = 3
+		}
 
 		maxMoves := movesH - 1
-		if maxMoves < 1 {
-			maxMoves = 1
-		}
 		end := m.moveOffset + maxMoves
 		if end > len(detail.Moves) {
 			end = len(detail.Moves)
@@ -271,10 +283,16 @@ func (m Model) renderCenterColumn() string {
 
 	allContent := strings.Join(sections, "\n")
 
+	maxInner := colH - 2
+	if lines := strings.Split(allContent, "\n"); len(lines) > maxInner {
+		lines = lines[:maxInner]
+		allContent = strings.Join(lines, "\n")
+	}
+
 	return borderInactive.
 		Width(centerW).
 		Height(colH).
-		Align(lipgloss.Left, lipgloss.Top).
+		Align(lipgloss.Left, lipgloss.Center).
 		Render(allContent)
 }
 
@@ -300,9 +318,22 @@ func (m Model) renderRightColumn() string {
 			Render(errorStyle.Render(m.spriteErr))
 	} else if m.sprite != "" {
 		spriteLines := strings.Split(m.sprite, "\n")
+		spriteTotal := len(spriteLines)
+
+		if hasDetail && spriteTotal > boxH-2 {
+			boxH = colH - 2
+			if boxH < 6 {
+				boxH = 6
+			}
+		}
+
+		showHint := hasDetail && spriteTotal > boxH-2
 		maxLines := boxH - 2
-		if maxLines < 4 {
-			maxLines = 4
+		if showHint {
+			maxLines = boxH - 3
+		}
+		if maxLines < 3 {
+			maxLines = 3
 		}
 
 		var displayLines []string
@@ -317,21 +348,21 @@ func (m Model) renderRightColumn() string {
 			displayLines = append(displayLines, line)
 		}
 
-		remaining := len(spriteLines) - len(displayLines)
+		remaining := spriteTotal - len(displayLines)
 		spriteContent := strings.Join(displayLines, "\n")
+
+		if remaining > 0 {
+			moreHint := lipgloss.NewStyle().Foreground(gray).Render(
+				fmt.Sprintf("(%d more lines)", remaining),
+			)
+			spriteContent += "\n" + moreHint
+		}
 
 		content = borderInactive.
 			Width(rightW).
 			Height(boxH).
 			Align(lipgloss.Center, lipgloss.Top).
 			Render(spriteContent)
-
-		if remaining > 0 {
-			moreHint := lipgloss.NewStyle().Foreground(gray).Render(
-				fmt.Sprintf("(%d more lines)", remaining),
-			)
-			content = lipgloss.JoinVertical(lipgloss.Left, content, moreHint)
-		}
 	} else if hasDetail {
 		content = borderInactive.
 			Width(rightW).

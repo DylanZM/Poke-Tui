@@ -23,7 +23,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.width = msg.Width
 		m.height = msg.Height
 		m.ready = true
-		searchW := m.width*22/100 - 6
+		leftW, _, _ := m.colWidths()
+		searchW := leftW - 6
 		if searchW < 18 {
 			searchW = 18
 		}
@@ -164,9 +165,9 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				if m.cursor < len(m.filteredList)-1 {
 					m.cursor++
 				}
-				listHeight := m.height - 8
-				if listHeight < 5 {
-					listHeight = 5
+				listHeight := m.height - 9
+				if listHeight < 3 {
+					listHeight = 3
 				}
 				if m.cursor >= m.listOffset+listHeight {
 					m.listOffset = m.cursor - listHeight + 1
@@ -196,9 +197,9 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				if m.cursor < len(m.filteredList)-1 {
 					m.cursor++
 				}
-				listHeight := m.height - 8
-				if listHeight < 5 {
-					listHeight = 5
+				listHeight := m.height - 9
+				if listHeight < 3 {
+					listHeight = 3
 				}
 				if m.cursor >= m.listOffset+listHeight {
 					m.listOffset = m.cursor - listHeight + 1
