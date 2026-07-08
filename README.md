@@ -1,10 +1,10 @@
-<h1 align="center">
+<p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="icons/pokedex1.png">
-    <img alt="Poke-Tui" src="icons/pokedex1.png" width="60">
+    <source media="(prefers-color-scheme: dark)" srcset="icons/pokedex.png">
+    <img alt="Poke-Tui" src="icons/pokedex.png" width="80">
   </picture>
-  Poke-Tui
-</h1>
+</p>
+<h1 align="center">Poke-Tui</h1>
 
 <p align="center">
   A Pokédex built in the terminal — powered by <a href="https://go.dev/ ">Go</a> and the <a href="https://pokeapi.co/">PokéAPI</a>.
@@ -109,7 +109,7 @@ The TUI has three columns:
 ## Built With
 
 - [Bubble Tea](https://github.com/charmbracelet/bubbletea) — Go TUI framework
-- [Bubbles](https://github.com/charmbracelet/bubbles) — Bubble Tea components (spinner, text input)
+- [Bubbles](https://github.com/charmbracelet/bubbles) — Bubble Tea components
 - [Lip Gloss](https://github.com/charmbracelet/lipgloss) — terminal styling
 - [PokéAPI](https://pokeapi.co/) — Pokémon data API
 
