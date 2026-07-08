@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"os"
 
-	"poke-tui/internal/tui"
+	"poke-tui/src/tui"
 
 	tea "github.com/charmbracelet/bubbletea"
 )

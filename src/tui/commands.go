@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"strings"
 
-	"poke-tui/internal/pokeapi"
+	"poke-tui/src/pokeapi"
 
 	tea "github.com/charmbracelet/bubbletea"
 )
