@@ -61,9 +61,27 @@ func convertDetail(d *pokeapi.PokemonDetail) *PokemonDetail {
 	for i, t := range d.Types {
 		types[i] = t.Type.Name
 	}
-	abilities := make([]string, len(d.Abilities))
+	abilities := make([]AbilityInfo, len(d.Abilities))
 	for i, a := range d.Abilities {
-		abilities[i] = a.Ability.Name
+		name := a.Ability.Name
+		desc := ""
+		if a.Ability.URL != "" {
+			if ad, err := pokeapi.FetchAbility(a.Ability.URL); err == nil {
+				for _, ee := range ad.EffectEntries {
+					if ee.Language.Name == "en" {
+						desc = strings.ReplaceAll(ee.ShortEffect, "\n", " ")
+						if desc == "" {
+							desc = strings.ReplaceAll(ee.Effect, "\n", " ")
+						}
+						break
+					}
+				}
+				if desc == "" && len(ad.EffectEntries) > 0 {
+					desc = strings.ReplaceAll(ad.EffectEntries[0].ShortEffect, "\n", " ")
+				}
+			}
+		}
+		abilities[i] = AbilityInfo{Name: name, Description: desc}
 	}
 	stats := make(map[string]int, len(d.Stats))
 	for _, s := range d.Stats {

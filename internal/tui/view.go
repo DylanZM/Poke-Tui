@@ -216,23 +216,6 @@ func (m Model) renderCenterColumn() string {
 		sections = append(sections, formInfo)
 	}
 
-	var typeBadges []string
-	for _, t := range detail.Types {
-		typeBadges = append(typeBadges, renderTypeBadge(t))
-	}
-	sections = append(sections, strings.Join(typeBadges, " "))
-
-	infoLine := labelStyle.Render("Height:") + " " + valueStyle.Render(fmt.Sprintf("%.1f m", detail.Height)) +
-		"  " + labelStyle.Render("Weight:") + " " + valueStyle.Render(fmt.Sprintf("%.1f kg", detail.Weight))
-	sections = append(sections, infoLine)
-
-	var abilityNames []string
-	for _, a := range detail.Abilities {
-		abilityNames = append(abilityNames, formatName(a))
-	}
-	abilLine := labelStyle.Render("Abilities:") + " " + valueStyle.Render(strings.Join(abilityNames, ", "))
-	sections = append(sections, abilLine)
-
 	sections = append(sections, "")
 
 	statNames := []string{"hp", "attack", "defense", "special-attack", "special-defense", "speed"}
@@ -264,7 +247,7 @@ func (m Model) renderCenterColumn() string {
 	if len(detail.Moves) > 0 && colH > 19 {
 		movesLabel := columnHeader.Render("Moves")
 
-		movesH := colH - 18
+		movesH := colH - 13
 		if movesH > 18 {
 			movesH = 18
 		}
@@ -315,46 +298,45 @@ func (m Model) renderCenterColumn() string {
 func (m Model) renderRightColumn() string {
 	_, _, rightW := m.colWidths()
 	colH := m.colHeight()
-
-	var content string
 	hasDetail := m.detail != nil
-	boxH := colH
-	if hasDetail {
-		boxH = colH - 1
-	}
-	if boxH < 6 {
-		boxH = 6
-	}
 
-	if m.spriteErr != "" {
-		content = borderInactive.
+	if !hasDetail && m.sprite == "" && m.spriteErr == "" {
+		return borderInactive.
 			Width(rightW).
-			Height(boxH).
+			Height(colH).
 			Align(lipgloss.Center, lipgloss.Center).
-			Render(errorStyle.Render(m.spriteErr))
+			Render("Select a Pok\u00e9mon\nto view artwork")
+	}
+
+	frameW, _ := borderInactive.GetFrameSize()
+	innerW := rightW - frameW
+
+	infoH := 0
+	if hasDetail {
+		infoH = 1 + 1 + 1 + 1 + len(m.detail.Abilities) + 1
+	}
+
+	if hasDetail && infoH > colH-4 {
+		infoH = colH - 4
+		if infoH < 0 {
+			infoH = 0
+		}
+	}
+
+	var spriteSection string
+	if m.spriteErr != "" {
+		spriteSection = errorStyle.Render(m.spriteErr)
 	} else if m.sprite != "" {
+		innerH := colH - 2
+		maxSpriteLines := innerH - infoH - 2
+		if maxSpriteLines < 2 {
+			maxSpriteLines = 2
+		}
+
 		spriteLines := strings.Split(m.sprite, "\n")
-		spriteTotal := len(spriteLines)
-
-		if hasDetail && spriteTotal > boxH-2 {
-			boxH = colH - 2
-			if boxH < 6 {
-				boxH = 6
-			}
-		}
-
-		showHint := hasDetail && spriteTotal > boxH-2
-		maxLines := boxH - 2
-		if showHint {
-			maxLines = boxH - 3
-		}
-		if maxLines < 3 {
-			maxLines = 3
-		}
-
 		var displayLines []string
 		for _, line := range spriteLines {
-			if len(displayLines) >= maxLines {
+			if len(displayLines) >= maxSpriteLines {
 				break
 			}
 			trimmed := strings.TrimRight(line, " \t\r")
@@ -364,49 +346,70 @@ func (m Model) renderRightColumn() string {
 			displayLines = append(displayLines, line)
 		}
 
-		remaining := spriteTotal - len(displayLines)
-		spriteContent := strings.Join(displayLines, "\n")
-
+		remaining := len(spriteLines) - len(displayLines)
+		spriteSection = strings.Join(displayLines, "\n")
 		if remaining > 0 {
-			moreHint := lipgloss.NewStyle().Foreground(gray).Render(
+			spriteSection += "\n" + lipgloss.NewStyle().Foreground(gray).Render(
 				fmt.Sprintf("(%d more lines)", remaining),
 			)
-			spriteContent += "\n" + moreHint
 		}
-
-		content = borderInactive.
-			Width(rightW).
-			Height(boxH).
-			Align(lipgloss.Center, lipgloss.Top).
-			Render(spriteContent)
 	} else if hasDetail {
-		content = borderInactive.
-			Width(rightW).
-			Height(boxH).
-			Align(lipgloss.Center, lipgloss.Center).
-			Render("Loading sprite...")
-	} else {
-		content = borderInactive.
-			Width(rightW).
-			Height(boxH).
-			Align(lipgloss.Center, lipgloss.Center).
-			Render("Select a Pok\u00e9mon\nto view artwork")
+		spriteSection = "Loading sprite..."
 	}
 
-	var variantLine string
+	var infoSection string
 	if hasDetail {
+		detail := m.detail
+		var parts []string
+
+		parts = append(parts, "")
+
+		var typeBadges []string
+		for _, t := range detail.Types {
+			typeBadges = append(typeBadges, renderTypeBadge(t))
+		}
+		parts = append(parts, strings.Join(typeBadges, " "))
+
+		infoLine := labelStyle.Render("Height:") + " " + valueStyle.Render(fmt.Sprintf("%.1f m", detail.Height)) +
+			"  " + labelStyle.Render("Weight:") + " " + valueStyle.Render(fmt.Sprintf("%.1f kg", detail.Weight))
+		parts = append(parts, infoLine)
+
+		parts = append(parts, labelStyle.Render("Abilities:"))
+
+		for _, a := range detail.Abilities {
+			nameStr := formatName(a.Name)
+			descStr := a.Description
+			if descStr == "" {
+				descStr = "No description available"
+			}
+			maxDescW := innerW - lipgloss.Width(nameStr) - 5
+			if maxDescW < 10 {
+				maxDescW = 10
+			}
+			if len([]rune(descStr)) > maxDescW {
+				truncated := []rune(descStr)
+				descStr = string(truncated[:maxDescW-3]) + "..."
+			}
+			abilLine := "  " + nameStr + ": " + descStr
+			parts = append(parts, abilLine)
+		}
+
 		variant := "Regular"
 		if m.showShiny {
 			variant = "Shiny"
 		}
-		variantLine = labelStyle.Render(fmt.Sprintf("Variant: %s (S)", variant))
+		parts = append(parts, labelStyle.Render(fmt.Sprintf("Variant: %s (S)", variant)))
+
+		infoSection = strings.Join(parts, "\n")
 	}
 
-	return lipgloss.JoinVertical(
-		lipgloss.Left,
-		content,
-		variantLine,
-	)
+	allContent := spriteSection + infoSection
+
+	return borderInactive.
+		Width(rightW).
+		Height(colH).
+		Align(lipgloss.Center, lipgloss.Top).
+		Render(allContent)
 }
 
 func (m Model) renderFooter(contentW int) string {

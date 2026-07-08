@@ -58,13 +58,18 @@ type spriteLoadedMsg struct {
 	err     error
 }
 
+type AbilityInfo struct {
+	Name        string
+	Description string
+}
+
 type PokemonDetail struct {
 	ID        int
 	Name      string
 	Height    float64
 	Weight    float64
 	Types     []string
-	Abilities []string
+	Abilities []AbilityInfo
 	Stats     map[string]int
 	Moves     []MoveEntry
 }

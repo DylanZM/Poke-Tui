@@ -47,6 +47,22 @@ func FetchPokemonSpeciesList(limit, offset int) (*PokemonListResponse, error) {
 	return &list, nil
 }
 
+func FetchAbility(url string) (*AbilityDetail, error) {
+	resp, err := httpClient.Get(url)
+	if err != nil {
+		return nil, fmt.Errorf("fetch ability: %w", err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("fetch ability: status %d", resp.StatusCode)
+	}
+	var detail AbilityDetail
+	if err := json.NewDecoder(resp.Body).Decode(&detail); err != nil {
+		return nil, fmt.Errorf("decode ability: %w", err)
+	}
+	return &detail, nil
+}
+
 func FetchPokemonDetail(id int) (*PokemonDetail, error) {
 	url := fmt.Sprintf("%s/pokemon/%d", baseURL, id)
 	resp, err := httpClient.Get(url)
