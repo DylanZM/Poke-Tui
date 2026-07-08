@@ -1,10 +1,10 @@
-<p align="center">
+<h1 align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="icons/pokedex.png">
-    <img alt="Poke-Tui" src="icons/pokedex.png" width="64" align="left">
+    <img alt="Poke-Tui" src="icons/pokedex.png" width="48">
   </picture>
-  <h1 align="center">Poke-Tui</h1>
-</p>
+  Poke-Tui
+</h1>
 
 <p align="center">
   A Pokédex built in the terminal — powered by <a href="https://go.dev/ ">GO</a> and the <a href="https://pokeapi.co/">PokéAPI</a>.
@@ -98,7 +98,7 @@ poketui.exe
 ## Usage
 
 ```bash
-./poketui
+poketui
 ```
 
 The TUI has three columns:
