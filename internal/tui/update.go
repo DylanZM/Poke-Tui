@@ -6,6 +6,15 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 )
 
+func shouldEditSearchFromList(k string) bool {
+	switch k {
+	case "ctrl+c", "q", "tab", "shift+tab", "up", "down", "j", "k", "enter", "S", "s", "F", "f", "/":
+		return false
+	default:
+		return true
+	}
+}
+
 func (m Model) Init() tea.Cmd {
 	return tea.Batch(
 		func() tea.Msg { return fetchPokemonList() },
@@ -24,9 +33,9 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.height = msg.Height
 		m.ready = true
 		leftW, _, _ := m.colWidths()
-		searchW := leftW - 6
-		if searchW < 18 {
-			searchW = 18
+		searchW := leftW - 16
+		if searchW < 10 {
+			searchW = 10
 		}
 		m.searchInput.Width = searchW
 
@@ -111,6 +120,12 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		switch k {
 		case "ctrl+c", "q":
 			return m, tea.Quit
+
+		case "/":
+			if m.focus == FocusList || m.focus == FocusMoves {
+				m.focus = FocusSearch
+				cmds = append(cmds, m.searchInput.Focus())
+			}
 
 		case "S", "s":
 			if m.focus != FocusSearch && m.detail != nil {
@@ -264,7 +279,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 		}
 
-		if m.focus == FocusSearch {
+		if m.focus == FocusSearch || (m.focus == FocusList && shouldEditSearchFromList(k)) {
 			var cmd tea.Cmd
 			m.searchInput, cmd = m.searchInput.Update(msg)
 			cmds = append(cmds, cmd)

@@ -100,31 +100,32 @@ func (m Model) renderLeftColumn() string {
 	leftW, _, _ := m.colWidths()
 	colH := m.colHeight()
 
-	searchStyle := borderInactive
+	listH := colH
+	if listH < 6 {
+		listH = 6
+	}
+
+	listStyle := m.listBorder()
 	if m.focus == FocusSearch {
-		searchStyle = borderFocused
+		listStyle = borderFocused
 	}
-	searchView := searchStyle.Width(leftW).Render(m.searchInput.View())
+	listStyle = listStyle.Width(leftW).Height(listH)
 
-	listH := colH - lipgloss.Height(searchView) - 1
-	if listH < 4 {
-		listH = 4
+	searchLine := labelStyle.Render("Search: ") + m.searchInput.View()
+	searchBlockH := lipgloss.Height(searchLine) + 1
+	maxItems := listH - 2 - searchBlockH
+	if maxItems < 1 {
+		maxItems = 1
 	}
 
-	listStyle := m.listBorder().Width(leftW).Height(listH)
-
-	var listContent string
+	var bodyContent string
 	if !m.loaded {
-		listContent = "  Loading Pok\u00e9mon list..."
+		bodyContent = "  Loading Pok\u00e9mon list..."
 	} else if m.listErr != "" {
-		listContent = errorStyle.Render("Error: " + m.listErr)
+		bodyContent = errorStyle.Render("Error: " + m.listErr)
 	} else if len(m.filteredList) == 0 {
-		listContent = "  No Pok\u00e9mon found"
+		bodyContent = "  No Pok\u00e9mon found"
 	} else {
-		maxItems := listH - 2
-		if maxItems < 3 {
-			maxItems = 3
-		}
 		end := m.listOffset + maxItems
 		if end > len(m.filteredList) {
 			end = len(m.filteredList)
@@ -146,15 +147,11 @@ func (m Model) renderLeftColumn() string {
 				lines = append(lines, normalItemStyle.Render("  "+label))
 			}
 		}
-		listContent = strings.Join(lines, "\n")
+		bodyContent = strings.Join(lines, "\n")
 	}
 
-	return lipgloss.JoinVertical(
-		lipgloss.Left,
-		searchView,
-		"\n",
-		listStyle.Render(listContent),
-	)
+	listContent := lipgloss.JoinVertical(lipgloss.Left, searchLine, "", bodyContent)
+	return listStyle.Render(listContent)
 }
 
 func (m Model) renderCenterColumn() string {
@@ -406,7 +403,7 @@ func (m Model) renderFooter(contentW int) string {
 	case FocusSearch:
 		hints = append(hints, "[Tab] List")
 	case FocusList:
-		hints = append(hints, "[Tab] Moves  [Enter] Select")
+		hints = append(hints, "[Tab] Moves  [Enter] Select  [/] Search")
 	case FocusMoves:
 		hints = append(hints, "[Tab] Search  [↑/↓] Scroll")
 	}
