@@ -61,28 +61,41 @@ func convertDetail(d *pokeapi.PokemonDetail) *PokemonDetail {
 	for i, t := range d.Types {
 		types[i] = t.Type.Name
 	}
-	abilities := make([]AbilityInfo, len(d.Abilities))
+
+	type result struct {
+		index int
+		info  AbilityInfo
+	}
+	ch := make(chan result, len(d.Abilities))
 	for i, a := range d.Abilities {
-		name := a.Ability.Name
-		desc := ""
-		if a.Ability.URL != "" {
-			if ad, err := pokeapi.FetchAbility(a.Ability.URL); err == nil {
-				for _, ee := range ad.EffectEntries {
-					if ee.Language.Name == "en" {
-						desc = strings.ReplaceAll(ee.ShortEffect, "\n", " ")
-						if desc == "" {
-							desc = strings.ReplaceAll(ee.Effect, "\n", " ")
+		go func(idx int, ability pokeapi.AbilitySlot) {
+			name := ability.Ability.Name
+			desc := ""
+			if ability.Ability.URL != "" {
+				if ad, err := pokeapi.FetchAbility(ability.Ability.URL); err == nil {
+					for _, ee := range ad.EffectEntries {
+						if ee.Language.Name == "en" {
+							desc = strings.ReplaceAll(ee.ShortEffect, "\n", " ")
+							if desc == "" {
+								desc = strings.ReplaceAll(ee.Effect, "\n", " ")
+							}
+							break
 						}
-						break
+					}
+					if desc == "" && len(ad.EffectEntries) > 0 {
+						desc = strings.ReplaceAll(ad.EffectEntries[0].ShortEffect, "\n", " ")
 					}
 				}
-				if desc == "" && len(ad.EffectEntries) > 0 {
-					desc = strings.ReplaceAll(ad.EffectEntries[0].ShortEffect, "\n", " ")
-				}
 			}
-		}
-		abilities[i] = AbilityInfo{Name: name, Description: desc}
+			ch <- result{idx, AbilityInfo{Name: name, Description: desc}}
+		}(i, a)
 	}
+	abilities := make([]AbilityInfo, len(d.Abilities))
+	for range d.Abilities {
+		r := <-ch
+		abilities[r.index] = r.info
+	}
+
 	stats := make(map[string]int, len(d.Stats))
 	for _, s := range d.Stats {
 		stats[s.Stat.Name] = s.BaseStat
