@@ -75,15 +75,12 @@ func convertDetail(d *pokeapi.PokemonDetail) *PokemonDetail {
 				if ad, err := pokeapi.FetchAbility(ability.Ability.URL); err == nil {
 					for _, ee := range ad.EffectEntries {
 						if ee.Language.Name == "en" {
-							desc = strings.ReplaceAll(ee.ShortEffect, "\n", " ")
-							if desc == "" {
-								desc = strings.ReplaceAll(ee.Effect, "\n", " ")
-							}
+							desc = strings.ReplaceAll(ee.Effect, "\n", " ")
 							break
 						}
 					}
 					if desc == "" && len(ad.EffectEntries) > 0 {
-						desc = strings.ReplaceAll(ad.EffectEntries[0].ShortEffect, "\n", " ")
+						desc = strings.ReplaceAll(ad.EffectEntries[0].Effect, "\n", " ")
 					}
 				}
 			}

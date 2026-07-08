@@ -30,6 +30,7 @@ const (
 	FocusSearch Focus = iota
 	FocusList
 	FocusMoves
+	FocusAbility
 )
 
 type listItem struct {
@@ -106,6 +107,9 @@ type Model struct {
 
 	moveOffset int
 	moveCursor int
+
+	abilityOffset int
+	abilityCursor int
 
 	showShiny bool
 	sprite    string
@@ -215,6 +219,13 @@ func (m *Model) listBorder() lipgloss.Style {
 
 func (m *Model) movesBorder() lipgloss.Style {
 	if m.focus == FocusMoves {
+		return borderFocused
+	}
+	return borderInactive
+}
+
+func (m *Model) abilityBorder() lipgloss.Style {
+	if m.focus == FocusAbility {
 		return borderFocused
 	}
 	return borderInactive
