@@ -1,7 +1,7 @@
 <h1 align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="icons/pokedex.png">
-    <img alt="Poke-Tui" src="icons/pokedex.png" width="48">
+    <img alt="Poke-Tui" src="icons/pokedex1.png" width="48">
   </picture>
   Poke-Tui
 </h1>
