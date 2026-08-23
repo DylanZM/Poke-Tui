@@ -142,7 +142,20 @@ func (m Model) renderLeftColumn() string {
 	} else if m.listErr != "" {
 		bodyContent = errorStyle.Render("Error: " + m.listErr)
 	} else if len(m.filteredList) == 0 {
-		bodyContent = "  No Pok\u00e9mon found"
+		switch {
+		case m.searchQuery != "":
+			bodyContent = fmt.Sprintf("  No matches for %q", m.searchQuery)
+		case len(m.basePokemon) == 0 && len(m.allPokemon) > 0:
+			dir := m.dataDir
+			if len(dir) > leftW-6 {
+				dir = dir[:leftW-9] + "..."
+			}
+			bodyContent = lipgloss.NewStyle().Foreground(gray).Render(
+				fmt.Sprintf("  No Pok\u00e9mon sprites found in:\n  %s\n\n  Run from the project folder or\n  set POKETUI_DATA", dir),
+			)
+		default:
+			bodyContent = "  No Pok\u00e9mon found"
+		}
 	} else {
 		end := m.listOffset + maxItems
 		if end > len(m.filteredList) {
@@ -430,6 +443,8 @@ func (m Model) renderFooter(contentW int) string {
 	case FocusList:
 		hints = append(hints, "[Tab] Moves  [Enter] Select  [/] Search")
 	case FocusMoves:
+		hints = append(hints, "[Tab] Search  [↑/↓] Scroll")
+	case FocusAbility:
 		hints = append(hints, "[Tab] Search  [↑/↓] Scroll")
 	}
 	if len(m.availableForms) > 1 {

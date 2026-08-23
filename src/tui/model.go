@@ -24,6 +24,42 @@ func spriteExistsOnDisk(name string, dataDir string) bool {
 	return false
 }
 
+func hasColorscripts(dir string) bool {
+	fi, err := os.Stat(filepath.Join(dir, "colorscripts"))
+	return err == nil && fi.IsDir()
+}
+
+func resolveDataDir() string {
+	if d := os.Getenv("POKETUI_DATA"); d != "" && hasColorscripts(d) {
+		return d
+	}
+	var candidates []string
+	if wd, err := os.Getwd(); err == nil {
+		candidates = append(candidates, wd)
+	}
+	if exe, err := os.Executable(); err == nil {
+		candidates = append(candidates, filepath.Dir(exe))
+		if resolved, err := filepath.EvalSymlinks(exe); err == nil {
+			candidates = append(candidates, filepath.Dir(resolved))
+		}
+	}
+	candidates = append(candidates, "/usr/share/poketui")
+	if xdg := os.Getenv("XDG_DATA_HOME"); xdg != "" {
+		candidates = append(candidates, filepath.Join(xdg, "poketui"))
+	} else if home, err := os.UserHomeDir(); err == nil {
+		candidates = append(candidates, filepath.Join(home, ".local", "share", "poketui"))
+	}
+	for _, c := range candidates {
+		if hasColorscripts(c) {
+			return c
+		}
+	}
+	if wd, err := os.Getwd(); err == nil {
+		return wd
+	}
+	return "."
+}
+
 type Focus int
 
 const (
@@ -64,8 +100,6 @@ type AbilityInfo struct {
 	Description string
 }
 
-
-
 type PokemonDetail struct {
 	ID        int
 	Name      string
@@ -99,12 +133,12 @@ type Model struct {
 	loaded       bool
 	listErr      string
 
-	speciesSet   map[string]bool
-	pokemonCache map[int]PokemonDetail
-	currentID    int
-	detail       *PokemonDetail
-	loading      bool
-	detailErr    string
+	speciesSet     map[string]bool
+	pokemonCache   map[int]PokemonDetail
+	currentID      int
+	detail         *PokemonDetail
+	loading        bool
+	detailErr      string
 	availableForms []listItem
 	formIndex      int
 
@@ -133,10 +167,7 @@ func New() Model {
 	s.Spinner = spinner.Dot
 	s.Style = lipgloss.NewStyle().Foreground(lipgloss.Color("63"))
 
-	dataDir := os.Getenv("POKETUI_DATA")
-	if dataDir == "" {
-		dataDir = "."
-	}
+	dataDir := resolveDataDir()
 
 	return Model{
 		searchInput:    ti,
@@ -192,21 +223,23 @@ func formatName(s string) string {
 }
 
 func loadSpriteFromDisk(name string, shiny bool, dataDir string) (string, error) {
-	variant := "regular"
+	variants := []string{"regular"}
 	if shiny {
-		variant = "shiny"
+		variants = []string{"shiny", "regular"}
 	}
-	paths := []string{
-		filepath.Join(dataDir, "colorscripts", "small", variant, name),
-		filepath.Join(dataDir, "colorscripts", "large", variant, name),
-	}
-	for _, p := range paths {
-		data, err := os.ReadFile(p)
-		if err == nil {
-			content := string(data)
-			content = strings.TrimSuffix(content, "\n")
-			content = strings.TrimRight(content, " ")
-			return content, nil
+	for _, variant := range variants {
+		paths := []string{
+			filepath.Join(dataDir, "colorscripts", "small", variant, name),
+			filepath.Join(dataDir, "colorscripts", "large", variant, name),
+		}
+		for _, p := range paths {
+			data, err := os.ReadFile(p)
+			if err == nil {
+				content := string(data)
+				content = strings.TrimSuffix(content, "\n")
+				content = strings.TrimRight(content, " ")
+				return content, nil
+			}
 		}
 	}
 	return "", fmt.Errorf("sprite not found for %s", name)

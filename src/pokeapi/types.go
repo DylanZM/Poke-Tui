@@ -35,7 +35,7 @@ type TypeInfo struct {
 
 type AbilitySlot struct {
 	Ability  AbilityInfo `json:"ability"`
-	IsHidden bool       `json:"is_hidden"`
+	IsHidden bool        `json:"is_hidden"`
 }
 
 type AbilityInfo struct {

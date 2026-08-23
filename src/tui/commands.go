@@ -128,5 +128,3 @@ func convertDetail(d *pokeapi.PokemonDetail) *PokemonDetail {
 		Moves:     moves,
 	}
 }
-
-

@@ -9,7 +9,7 @@ var (
 	purple = lipgloss.Color("#AA44FF")
 	gray   = lipgloss.Color("#888888")
 	white  = lipgloss.Color("#FFFFFF")
-	cyan = lipgloss.Color("#44FFFF")
+	cyan   = lipgloss.Color("#44FFFF")
 )
 
 func statColor(val int) lipgloss.Color {

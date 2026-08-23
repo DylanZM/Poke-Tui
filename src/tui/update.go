@@ -62,8 +62,10 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 	case pokemonListLoadedMsg:
 		if msg.err != nil {
+			m.loaded = true
 			m.listErr = msg.err.Error()
 		} else {
+			m.listErr = ""
 			m.allPokemon = msg.pokemon
 			m.loaded = true
 			if len(m.speciesSet) > 0 {
@@ -134,12 +136,12 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			if m.focus != FocusSearch && m.detail != nil {
 				m.showShiny = !m.showShiny
 				cmds = append(cmds, func() tea.Msg {
-				content, err := loadSpriteFromDisk(m.detail.Name, m.showShiny, m.dataDir)
-				return spriteLoadedMsg{content: content, err: err}
-			})
-		}
+					content, err := loadSpriteFromDisk(m.detail.Name, m.showShiny, m.dataDir)
+					return spriteLoadedMsg{content: content, err: err}
+				})
+			}
 
-	case "tab", "shift+tab":
+		case "tab", "shift+tab":
 			if k == "tab" {
 				switch m.focus {
 				case FocusSearch:
